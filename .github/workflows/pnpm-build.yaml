@@ -1,0 +1,39 @@
+name: pnpm-build
+run-name: Build application
+
+on:
+  workflow_call:
+
+jobs:
+  install-deps:
+    uses: mrhammo/actions/.github/workflows/pnpm-install-deps.yaml@main
+  lint:
+    uses: mrhammo/actions/.github/workflows/pnpm-lint.yaml@main
+  test:
+    uses: mrhammo/actions/.github/workflows/pnpm-test.yaml@main
+
+  build:
+    needs:
+      - install-deps
+      - lint
+      - test
+      
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js v20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Check pnpm is installed
+        run: |
+          corepack enable
+          corepack prepare pnpm@latest --activate
+
+      - name: Build application
+        run: pnpm build
